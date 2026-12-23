@@ -46,16 +46,15 @@ class APISchemaGenerator(OpenAPISchemaGenerator):
         # Returning the dict directly is compatible with all drf-yasg
         # versions and preserves the expected output.
         return security_definitions
-    
-        security_definitions = {
-            'OAuth2': {
-                'flow': 'application',
-                'tokenUrl': f'{settings.LMS_ROOT_URL}/oauth2/access_token/',
-                'type': 'oauth2',
-            },
-        }
-        security_definitions = SwaggerDict.as_odict(security_definitions)
-        return security_definitions
+            def get_security_definitions(self):
+                security_definitions = {
+                    'OAuth2': {
+                        'flow': 'application',
+                        'tokenUrl': f'{settings.LMS_ROOT_URL}/oauth2/access_token/',
+                        'type': 'oauth2',
+                    },
+                }
+                return security_definitions
 
 
 api_urls = [  # pylint: disable=invalid-name
