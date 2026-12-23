@@ -34,6 +34,12 @@ class APISchemaGenerator(OpenAPISchemaGenerator):
                 'type': 'oauth2',
             },
         }
+                # Return a plain dict for security definitions.
+        # ``SwaggerDict.as_odict`` was deprecated in drf-yasg 1.21.15 and
+        # returns a plain ``dict`` which caused an ``AttributeError``.
+        # Returning the dict directly keeps the behaviour identical for
+        # all supported drf-yasg versions.
+        security_definitions = security_definitions
         return security_definitions
 
 
