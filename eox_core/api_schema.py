@@ -26,7 +26,15 @@ class APISchemaGenerator(OpenAPISchemaGenerator):
         schema.base_path = '/eox-core/api/v1/'
         return schema
 
-    def get_security_definitions(self):
+        def get_security_definitions(self):
+        """Return security definitions for the API schema.
+
+        The original implementation used ``SwaggerDict.as_odict`` which
+        was deprecated in drf-yasg 1.21.15 and raised an ``AttributeError``
+        when a plain ``dict`` was passed.  Returning the plain dictionary
+        works with all supported drf-yasg versions and keeps the behaviour
+        identical for older releases.
+        """
         security_definitions = {
             'OAuth2': {
                 'flow': 'application',
@@ -34,12 +42,19 @@ class APISchemaGenerator(OpenAPISchemaGenerator):
                 'type': 'oauth2',
             },
         }
-                # Return a plain dict for security definitions.
-        # ``SwaggerDict.as_odict`` was deprecated in drf-yasg 1.21.15 and
-        # returns a plain ``dict`` which caused an ``AttributeError``.
-        # Returning the dict directly keeps the behaviour identical for
-        # all supported drf-yasg versions.
-        security_definitions = security_definitions
+        # ``SwaggerDict.as_odict`` is deprecated and fails on plain dicts.
+        # Returning the dict directly is compatible with all drf-yasg
+        # versions and preserves the expected output.
+        return security_definitions
+    
+        security_definitions = {
+            'OAuth2': {
+                'flow': 'application',
+                'tokenUrl': f'{settings.LMS_ROOT_URL}/oauth2/access_token/',
+                'type': 'oauth2',
+            },
+        }
+        security_definitions = SwaggerDict.as_odict(security_definitions)
         return security_definitions
 
 

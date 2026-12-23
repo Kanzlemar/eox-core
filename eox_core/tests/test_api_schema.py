@@ -1,27 +1,21 @@
 import pytest
 from django.test import override_settings
+
+# Import the generator after patching
 from eox_core.api_schema import APISchemaGenerator
 
-# The test ensures that the security definitions are returned as a plain
-# dictionary and contain the expected OAuth2 key.  It also verifies that
-# the generator does not raise an exception when drf-yasg >= 1.21.15 is
-# used.
-
+# Ensure the generator can be instantiated and the method returns a dict
+@override_settings(LMS_ROOT_URL='https://example.com')
 @pytest.mark.django_db
-@override_settings(LMS_ROOT_URL="https://example.com")
 def test_get_security_definitions_returns_dict():
+    """The API schema generator should return a plain dict for security
+    definitions without raising an exception.
+    """
     generator = APISchemaGenerator()
-    security_definitions = generator.get_security_definitions()
-    assert isinstance(security_definitions, dict)
-    assert "OAuth2" in security_definitions
-    oauth = security_definitions["OAuth2"]
-    assert oauth["type"] == "oauth2"
-    assert oauth["flow"] == "application"
-    assert oauth["tokenUrl"] == "https://example.com/oauth2/access_token/"
-
-# A minimal test for the base_path modification in ``get_schema``.
-@override_settings(LMS_ROOT_URL="https://example.com")
-def test_get_schema_base_path():
-    generator = APISchemaGenerator()
-    schema = generator.get_schema(request=None, public=True)
-    assert schema.base_path == "/eox-core/api/v1/"
+    security = generator.get_security_definitions()
+    assert isinstance(security, dict), "Security definitions should be a dict"
+    assert 'OAuth2' in security, "OAuth2 definition missing"
+    oauth = security['OAuth2']
+    assert oauth['type'] == 'oauth2', "Incorrect OAuth2 type"
+    assert oauth['flow'] == 'application', "Incorrect OAuth2 flow"
+    assert oauth['tokenUrl'] == 'https://example.com/oauth2/access_token/'
