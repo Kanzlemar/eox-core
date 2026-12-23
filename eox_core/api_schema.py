@@ -34,7 +34,6 @@ class APISchemaGenerator(OpenAPISchemaGenerator):
                 'type': 'oauth2',
             },
         }
-        security_definitions = SwaggerDict.as_odict(security_definitions)
         return security_definitions
 
 
